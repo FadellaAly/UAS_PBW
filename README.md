@@ -17,18 +17,20 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
 
 ## Struktur File Utama
 
+- `config.example.php` — Template konfigurasi API key Gemini (salin ke `config.php` yang diabaikan `.gitignore`).
+- `ai_tag_generator.php` — Pemanggil API Google Gemini (`cURL`) untuk auto-tagging saat jurnal disimpan maupun via tombol AJAX.
 - `index.php` — Halaman publik jurnal, filter tag dropdown (AJAX), galeri, jadwal, profil.
-- `article_filter.php` — Endpoint AJAX publik untuk memfilter artikel berdasarkan tag.
+- `article_filter.php` — Endpoint AJAX publik untuk memfilter artikel berdasarkan tag dan kata kunci.
 - `admin.php` — Layout dan navigasi panel admin (wajib login).
-- `dashboard.php` — Ringkasan data admin.
-- `article.php` — Manajemen artikel (CRUD + dropdown filter tag + input tag).
-- `article_search.php` — Endpoint AJAX admin untuk pencarian dan filter tag artikel.
+- `dashboard.php` — Ringkasan data admin & status konfigurasi API key Gemini.
+- `article.php` — Manajemen artikel (CRUD + auto-tagging AI saat simpan + tombol Generate Tag AI + dropdown filter tag).
+- `article_search.php` — Endpoint AJAX admin untuk pencarian, filter tag, dan pagination artikel.
 - `tag_helper.php` — Fungsi helper untuk parsing, normalisasi, query, dan render badge tag.
 - `koneksi.php` — Koneksi MySQL (`mysqli`).
 - `upload_foto.php` — Helper upload gambar ke folder `img/`.
 - `database.sql` — Skema database lengkap beserta contoh data artikel ber-tag, galeri, dan user demo.
 - `migration_add_tag.sql` — Skrip migrasi `ALTER TABLE` untuk menambahkan kolom `tag` pada database yang sudah ada.
-- `INSTALL.md` — Panduan instalasi lokal (XAMPP) dan catatan deployment/API key.
+- `INSTALL.md` — Panduan instalasi lokal (XAMPP) dan konfigurasi API key Gemini.
 
 ## Menjalankan Aplikasi Secara Lokal
 
@@ -39,6 +41,5 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
 
 ## Catatan untuk Tahap Selanjutnya (Tim)
 
-- **Integrasi AI Auto-Tagging**: Endpoint PHP + cURL untuk memanggil API AI (Gemini/Groq/OpenRouter) dan menyimpan hasilnya ke kolom `article.tag` (format dipisah koma, mis. `kuliah, hobi`). Input manual pada modal tambah/edit sudah tersedia sebagai jalur fallback bila API gagal.
-- **Keamanan API Key**: Simpan API key di file konfigurasi terpisah (mis. `config.php`) yang sudah diabaikan oleh `.gitignore`.
+- **API Key Gemini**: Isi `GEMINI_API_KEY` di `config.php` (sudah diabaikan oleh `.gitignore`) agar fitur auto-tagging AI aktif.
 - **Migrasi Password Hash**: Sebelum pengumpulan akhir UAS, perbarui autentikasi di `login.php` dan hash di tabel `user` dari `MD5` ke `password_hash()` / `password_verify()` sesuai ketentuan rubrik.

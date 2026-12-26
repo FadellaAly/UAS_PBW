@@ -1,0 +1,15 @@
+# Rahasia / Konfigurasi lokal (JANGAN di-commit ke Git)
+config.php
+.env
+.env.*
+
+# Folder upload lokal (opsional, uncomment jika tidak ingin melacak gambar upload)
+# img/*
+# !img/.gitkeep
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
