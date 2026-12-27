@@ -66,30 +66,70 @@ function sanitize_ai_tags(?string $rawText, int $maxTags = 4): ?string
 }
 
 /**
- * Memanggil Google Gemini API (`generateContent`) menggunakan cURL
- * untuk menghasilkan tag otomatis dari judul dan isi jurnal.
- *
- * @return array{status: bool, tags: ?string, raw: ?string, error: ?string}
+ * Membersihkan respons judul dari AI menjadi 1 baris judul yang rapi.
  */
-function generate_journal_tags(string $judul, string $isi): array
+function sanitize_ai_title(?string $rawText): ?string
 {
-    $judul = trim($judul);
-    $isi = trim($isi);
-
-    if ($judul === '' && $isi === '') {
-        return [
-            'status' => false,
-            'tags' => null,
-            'raw' => null,
-            'error' => 'Judul atau isi jurnal masih kosong.',
-        ];
+    if ($rawText === null || trim($rawText) === '') {
+        return null;
     }
 
+    $cleaned = preg_replace('/^```[a-z]*\s*|\s*```$/i', '', trim($rawText));
+    $cleaned = preg_replace('/^(judul|title)\s*:\s*/i', '', trim((string) $cleaned));
+    $cleaned = preg_replace('/[\r\n]+/', ' ', (string) $cleaned);
+    $cleaned = trim((string) $cleaned, " \t\"'`#*");
+    $cleaned = rtrim($cleaned, '.');
+    $cleaned = preg_replace('/\s+/', ' ', $cleaned);
+
+    if ($cleaned === '') {
+        return null;
+    }
+
+    if (mb_strlen($cleaned) > 120) {
+        $cleaned = rtrim(mb_substr($cleaned, 0, 120));
+    }
+
+    return $cleaned;
+}
+
+/**
+ * Membersihkan teks lanjutan isi jurnal dari AI agar siap digabungkan ke teks pengguna.
+ */
+function sanitize_ai_continuation(?string $rawText, string $existingText): ?string
+{
+    if ($rawText === null || trim($rawText) === '') {
+        return null;
+    }
+
+    $cleaned = preg_replace('/^```[a-z]*\s*|\s*```$/i', '', trim($rawText));
+    $cleaned = preg_replace('/^(lanjutan|isi|tambahan)\s*:\s*/i', '', trim((string) $cleaned));
+    $cleaned = trim((string) $cleaned, " \t\"'`");
+
+    // Jika AI ikut mengulang teks awal pengguna, buang bagian yang sama di depan
+    $existingTrimmed = trim($existingText);
+    if ($existingTrimmed !== '' && mb_stripos($cleaned, $existingTrimmed) === 0) {
+        $cleaned = trim(mb_substr($cleaned, mb_strlen($existingTrimmed)));
+        $cleaned = ltrim($cleaned, " \t\r\n");
+    }
+
+    if ($cleaned === '') {
+        return null;
+    }
+
+    return $cleaned;
+}
+
+/**
+ * Fungsi dasar untuk memanggil Google Gemini API (`generateContent`) menggunakan cURL.
+ *
+ * @return array{status: bool, text: ?string, error: ?string}
+ */
+function call_gemini_text(string $prompt, float $temperature = 0.2, int $maxOutputTokens = 128): array
+{
     if (!function_exists('is_gemini_configured') || !is_gemini_configured()) {
         return [
             'status' => false,
-            'tags' => null,
-            'raw' => null,
+            'text' => null,
             'error' => 'API key Gemini belum dikonfigurasi di config.php.',
         ];
     }
@@ -97,39 +137,23 @@ function generate_journal_tags(string $judul, string $isi): array
     if (!function_exists('curl_init')) {
         return [
             'status' => false,
-            'tags' => null,
-            'raw' => null,
+            'text' => null,
             'error' => 'Ekstensi PHP cURL belum aktif di server (aktifkan extension=curl di php.ini).',
         ];
     }
 
     $model = defined('GEMINI_MODEL') ? GEMINI_MODEL : 'gemini-3.5-flash-lite';
     $timeout = defined('GEMINI_TIMEOUT') ? (int) GEMINI_TIMEOUT : 15;
-    $maxTags = defined('AI_MAX_TAGS') ? max(1, (int) AI_MAX_TAGS) : 4;
-    $suggested = defined('AI_SUGGESTED_TAGS') ? AI_SUGGESTED_TAGS : 'kuliah, keluarga, hobi, olahraga, kucing, teknologi';
-
-    // Batasi teks yang dikirim agar hemat token dan tetap cepat
-    $isiRingkas = mb_substr($isi, 0, 2000);
-
-    $prompt = "Kamu adalah asisten pemberi label (tag) untuk aplikasi jurnal harian berbahasa Indonesia.\n"
-        . "Tugasmu: baca judul dan isi jurnal berikut, lalu tentukan 1 sampai {$maxTags} tag paling relevan.\n"
-        . "Prioritaskan tag yang konsisten dari daftar ini jika sesuai: {$suggested}.\n"
-        . "Aturan output WAJIB:\n"
-        . "- Hanya tulis tag dalam huruf kecil, dipisahkan dengan koma dan satu spasi (contoh: kuliah, tugas).\n"
-        . "- Setiap tag maksimal 1 sampai 2 kata.\n"
-        . "- Jangan gunakan tanda pagar (#), bullet, penomoran, tanda kutip, atau kalimat penjelasan tambahan.\n\n"
-        . "Judul: {$judul}\n"
-        . "Isi: {$isiRingkas}";
 
     $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/'
         . rawurlencode($model) . ':generateContent';
 
     $generationConfig = [
-        'temperature' => 0.2,
-        'maxOutputTokens' => 128,
+        'temperature' => $temperature,
+        'maxOutputTokens' => $maxOutputTokens,
     ];
 
-    // Matikan thinking budget pada model gemini-2.5-* agar output tag cepat & tidak terpotong
+    // Matikan thinking budget pada model gemini-2.5-* agar output cepat & tidak terpotong
     if (strpos($model, '2.5') !== false) {
         $generationConfig['thinkingConfig'] = ['thinkingBudget' => 0];
     }
@@ -149,8 +173,7 @@ function generate_journal_tags(string $judul, string $isi): array
     if ($ch === false) {
         return [
             'status' => false,
-            'tags' => null,
-            'raw' => null,
+            'text' => null,
             'error' => 'Gagal menginisialisasi koneksi cURL.',
         ];
     }
@@ -176,8 +199,7 @@ function generate_journal_tags(string $judul, string $isi): array
     if ($curlErrNo !== 0 || $responseBody === false) {
         return [
             'status' => false,
-            'tags' => null,
-            'raw' => null,
+            'text' => null,
             'error' => 'Gagal menghubungi API Gemini: ' . ($curlErr !== '' ? $curlErr : 'timeout/jaringan bermasalah.'),
         ];
     }
@@ -186,8 +208,7 @@ function generate_journal_tags(string $judul, string $isi): array
     if (!is_array($data)) {
         return [
             'status' => false,
-            'tags' => null,
-            'raw' => null,
+            'text' => null,
             'error' => 'Respons API Gemini bukan JSON yang valid (HTTP ' . $httpCode . ').',
         ];
     }
@@ -196,8 +217,7 @@ function generate_journal_tags(string $judul, string $isi): array
         $apiMsg = $data['error']['message'] ?? ('HTTP error ' . $httpCode);
         return [
             'status' => false,
-            'tags' => null,
-            'raw' => null,
+            'text' => null,
             'error' => 'API Gemini mengembalikan error (' . $httpCode . '): ' . $apiMsg,
         ];
     }
@@ -211,6 +231,68 @@ function generate_journal_tags(string $judul, string $isi): array
         }
     }
 
+    if (trim($rawText) === '') {
+        return [
+            'status' => false,
+            'text' => null,
+            'error' => 'AI mengembalikan respons kosong.',
+        ];
+    }
+
+    return [
+        'status' => true,
+        'text' => $rawText,
+        'error' => null,
+    ];
+}
+
+/**
+ * Memanggil Google Gemini API (`generateContent`) menggunakan cURL
+ * untuk menghasilkan tag otomatis dari judul dan isi jurnal.
+ *
+ * @return array{status: bool, tags: ?string, raw: ?string, error: ?string}
+ */
+function generate_journal_tags(string $judul, string $isi): array
+{
+    $judul = trim($judul);
+    $isi = trim($isi);
+
+    if ($judul === '' && $isi === '') {
+        return [
+            'status' => false,
+            'tags' => null,
+            'raw' => null,
+            'error' => 'Judul atau isi jurnal masih kosong.',
+        ];
+    }
+
+    $maxTags = defined('AI_MAX_TAGS') ? max(1, (int) AI_MAX_TAGS) : 4;
+    $suggested = defined('AI_SUGGESTED_TAGS') ? AI_SUGGESTED_TAGS : 'kuliah, keluarga, hobi, olahraga, kucing, teknologi';
+
+    // Batasi teks yang dikirim agar hemat token dan tetap cepat
+    $isiRingkas = mb_substr($isi, 0, 2000);
+
+    $prompt = "Kamu adalah asisten pemberi label (tag) untuk aplikasi jurnal harian berbahasa Indonesia.\n"
+        . "Tugasmu: baca judul dan isi jurnal berikut, lalu tentukan 1 sampai {$maxTags} tag paling relevan.\n"
+        . "Prioritaskan tag yang konsisten dari daftar ini jika sesuai: {$suggested}.\n"
+        . "Aturan output WAJIB:\n"
+        . "- Hanya tulis tag dalam huruf kecil, dipisahkan dengan koma dan satu spasi (contoh: kuliah, tugas).\n"
+        . "- Setiap tag maksimal 1 sampai 2 kata.\n"
+        . "- Jangan gunakan tanda pagar (#), bullet, penomoran, tanda kutip, atau kalimat penjelasan tambahan.\n\n"
+        . "Judul: {$judul}\n"
+        . "Isi: {$isiRingkas}";
+
+    $response = call_gemini_text($prompt, 0.2, 128);
+    if (!$response['status']) {
+        return [
+            'status' => false,
+            'tags' => null,
+            'raw' => null,
+            'error' => $response['error'],
+        ];
+    }
+
+    $rawText = (string) $response['text'];
     $tags = sanitize_ai_tags($rawText, $maxTags);
     if ($tags === null) {
         return [
@@ -224,6 +306,126 @@ function generate_journal_tags(string $judul, string $isi): array
     return [
         'status' => true,
         'tags' => $tags,
+        'raw' => trim($rawText),
+        'error' => null,
+    ];
+}
+
+/**
+ * Menghasilkan 1 judul jurnal singkat dari isi artikel menggunakan Gemini AI.
+ *
+ * @return array{status: bool, title: ?string, raw: ?string, error: ?string}
+ */
+function generate_journal_title(string $isi): array
+{
+    $isi = trim($isi);
+
+    if ($isi === '') {
+        return [
+            'status' => false,
+            'title' => null,
+            'raw' => null,
+            'error' => 'Isi jurnal masih kosong. Tulis isi artikel terlebih dahulu untuk membuat judul AI.',
+        ];
+    }
+
+    $isiRingkas = mb_substr($isi, 0, 2000);
+
+    $prompt = "Kamu adalah asisten penulis untuk aplikasi jurnal harian berbahasa Indonesia.\n"
+        . "Tugasmu: buat 1 judul jurnal yang singkat, jelas, dan menarik berdasarkan isi berikut.\n"
+        . "Aturan output WAJIB:\n"
+        . "- Panjang judul antara 3 sampai 7 kata.\n"
+        . "- Gunakan bahasa Indonesia yang natural (kecuali isi jelas berbahasa lain).\n"
+        . "- Hanya tulis judulnya saja dalam 1 baris.\n"
+        . "- Jangan gunakan tanda kutip, tanda pagar (#), titik di akhir, emoji, label 'Judul:', atau penjelasan tambahan.\n\n"
+        . "Isi jurnal:\n{$isiRingkas}";
+
+    $response = call_gemini_text($prompt, 0.4, 64);
+    if (!$response['status']) {
+        return [
+            'status' => false,
+            'title' => null,
+            'raw' => null,
+            'error' => $response['error'],
+        ];
+    }
+
+    $rawText = (string) $response['text'];
+    $title = sanitize_ai_title($rawText);
+    if ($title === null) {
+        return [
+            'status' => false,
+            'title' => null,
+            'raw' => $rawText,
+            'error' => 'AI tidak mengembalikan judul yang valid.',
+        ];
+    }
+
+    return [
+        'status' => true,
+        'title' => $title,
+        'raw' => trim($rawText),
+        'error' => null,
+    ];
+}
+
+/**
+ * Melanjutkan isi jurnal yang sudah ditulis beberapa kalimat menggunakan Gemini AI.
+ *
+ * @return array{status: bool, continuation: ?string, raw: ?string, error: ?string}
+ */
+function generate_journal_continuation(string $judul, string $isi): array
+{
+    $judul = trim($judul);
+    $isi = trim($isi);
+
+    if ($isi === '') {
+        return [
+            'status' => false,
+            'continuation' => null,
+            'raw' => null,
+            'error' => 'Isi jurnal masih kosong. Tulis beberapa kalimat awal terlebih dahulu.',
+        ];
+    }
+
+    $isiRingkas = mb_substr($isi, 0, 2000);
+    $konteksJudul = $judul !== '' ? "Judul: {$judul}\n" : '';
+
+    $prompt = "Kamu adalah asisten penulis untuk aplikasi jurnal harian.\n"
+        . "Tugasmu: lanjutkan tulisan jurnal pengguna berikut dengan menambahkan 2 sampai 4 kalimat tambahan yang mengalir alami.\n"
+        . "Aturan output WAJIB:\n"
+        . "- Jangan mengulang kalimat yang sudah ditulis pengguna.\n"
+        . "- Jika kalimat terakhir pengguna belum selesai, langsung lanjutkan dari kata terakhir tersebut.\n"
+        . "- Pertahankan bahasa, sudut pandang, dan gaya tulisan yang sama dengan teks pengguna.\n"
+        . "- Jangan menambahkan judul, sapaan, markdown, bullet, tanda kutip, atau penjelasan tambahan.\n"
+        . "- Hanya tulis teks lanjutannya saja.\n\n"
+        . $konteksJudul
+        . "Tulisan pengguna saat ini:\n{$isiRingkas}";
+
+    $response = call_gemini_text($prompt, 0.6, 320);
+    if (!$response['status']) {
+        return [
+            'status' => false,
+            'continuation' => null,
+            'raw' => null,
+            'error' => $response['error'],
+        ];
+    }
+
+    $rawText = (string) $response['text'];
+    $continuation = sanitize_ai_continuation($rawText, $isi);
+    if ($continuation === null) {
+        return [
+            'status' => false,
+            'continuation' => null,
+            'raw' => $rawText,
+            'error' => 'AI tidak mengembalikan lanjutan teks yang valid.',
+        ];
+    }
+
+    return [
+        'status' => true,
+        'continuation' => $continuation,
         'raw' => trim($rawText),
         'error' => null,
     ];
@@ -254,8 +456,58 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) 
         exit;
     }
 
+    $mode = strtolower(trim((string) ($_POST['mode'] ?? 'tag')));
     $judul = (string) ($_POST['judul'] ?? '');
     $isi = (string) ($_POST['isi'] ?? '');
+
+    if ($mode === 'title') {
+        $hasil = generate_journal_title($isi);
+
+        if (!$hasil['status']) {
+            echo json_encode([
+                'status' => false,
+                'title' => null,
+                'message' => $hasil['error'] ?? 'Gagal membuat judul otomatis.',
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        echo json_encode([
+            'status' => true,
+            'title' => $hasil['title'],
+            'message' => 'Judul otomatis berhasil dibuat oleh Gemini AI.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($mode === 'continue') {
+        $hasil = generate_journal_continuation($judul, $isi);
+
+        if (!$hasil['status']) {
+            echo json_encode([
+                'status' => false,
+                'continuation' => null,
+                'message' => $hasil['error'] ?? 'Gagal melanjutkan isi artikel.',
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        echo json_encode([
+            'status' => true,
+            'continuation' => $hasil['continuation'],
+            'message' => 'Kalimat tambahan berhasil dibuat oleh Gemini AI.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($mode !== 'tag') {
+        http_response_code(400);
+        echo json_encode([
+            'status' => false,
+            'message' => 'Mode AI tidak dikenali.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 
     $hasil = generate_journal_tags($judul, $isi);
 

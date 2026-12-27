@@ -247,12 +247,40 @@ $allTags = get_all_tags($conn);
         </div>
         <div class="modal-body">
           <div class="mb-3">
-            <label for="tambah_judul" class="form-label">Judul</label>
-            <input type="text" class="form-control" id="tambah_judul" name="judul" placeholder="Tuliskan judul jurnal" required />
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="tambah_judul" class="form-label mb-0">Judul</label>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary btn-generate-title"
+                data-judul="#tambah_judul"
+                data-isi="#tambah_isi"
+                data-status="#tambah_judul_status"
+              >
+                <i class="bi bi-stars me-1"></i>Generate Judul AI
+              </button>
+            </div>
+            <input type="text" class="form-control" id="tambah_judul" name="judul" placeholder="Tuliskan judul jurnal atau gunakan Generate Judul AI" required />
+            <div id="tambah_judul_status" class="form-text">
+              Tulis isi jurnal terlebih dahulu untuk membuat judul otomatis dari AI.
+            </div>
           </div>
           <div class="mb-3">
-            <label for="tambah_isi" class="form-label">Isi</label>
-            <textarea class="form-control" id="tambah_isi" name="isi" rows="5" placeholder="Tuliskan isi jurnal harian Anda..." required></textarea>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="tambah_isi" class="form-label mb-0">Isi</label>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary btn-generate-isi"
+                data-judul="#tambah_judul"
+                data-isi="#tambah_isi"
+                data-status="#tambah_isi_status"
+              >
+                <i class="bi bi-magic me-1"></i>Lanjutkan Isi AI
+              </button>
+            </div>
+            <textarea class="form-control" id="tambah_isi" name="isi" rows="5" placeholder="Tuliskan beberapa kalimat awal jurnal harian Anda..." required></textarea>
+            <div id="tambah_isi_status" class="form-text">
+              Tulis beberapa kalimat awal lalu klik <strong>Lanjutkan Isi AI</strong> untuk menambahkan kalimat secara otomatis.
+            </div>
           </div>
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -310,12 +338,40 @@ $allTags = get_all_tags($conn);
           <input type="hidden" name="id" id="edit_id" />
           <input type="hidden" name="gambar_lama" id="edit_gambar_lama" />
           <div class="mb-3">
-            <label for="edit_judul" class="form-label">Judul</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="edit_judul" class="form-label mb-0">Judul</label>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary btn-generate-title"
+                data-judul="#edit_judul"
+                data-isi="#edit_isi"
+                data-status="#edit_judul_status"
+              >
+                <i class="bi bi-stars me-1"></i>Generate Judul AI
+              </button>
+            </div>
             <input type="text" class="form-control" id="edit_judul" name="judul" required />
+            <div id="edit_judul_status" class="form-text">
+              Buat ulang judul otomatis berdasarkan isi jurnal menggunakan AI.
+            </div>
           </div>
           <div class="mb-3">
-            <label for="edit_isi" class="form-label">Isi</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="edit_isi" class="form-label mb-0">Isi</label>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary btn-generate-isi"
+                data-judul="#edit_judul"
+                data-isi="#edit_isi"
+                data-status="#edit_isi_status"
+              >
+                <i class="bi bi-magic me-1"></i>Lanjutkan Isi AI
+              </button>
+            </div>
             <textarea class="form-control" id="edit_isi" name="isi" rows="5" required></textarea>
+            <div id="edit_isi_status" class="form-text">
+              Klik <strong>Lanjutkan Isi AI</strong> untuk menambahkan beberapa kalimat dari tulisan Anda.
+            </div>
           </div>
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -495,6 +551,10 @@ $allTags = get_all_tags($conn);
         document.getElementById('edit_gambar_lama').value = editBtn.dataset.gambar || '';
         document.getElementById('edit_auto_tag').checked = false;
         document.getElementById('edit_gambar').value = '';
+        document.getElementById('edit_judul_status').textContent = 'Buat ulang judul otomatis berdasarkan isi jurnal menggunakan AI.';
+        document.getElementById('edit_judul_status').className = 'form-text';
+        document.getElementById('edit_isi_status').textContent = 'Klik Lanjutkan Isi AI untuk menambahkan beberapa kalimat dari tulisan Anda.';
+        document.getElementById('edit_isi_status').className = 'form-text';
         document.getElementById('edit_tag_status').textContent = 'Pisahkan dengan koma. Kosongkan untuk membuat tag otomatis dengan AI.';
         document.getElementById('edit_tag_status').className = 'form-text';
 
@@ -525,6 +585,127 @@ $allTags = get_all_tags($conn);
       }
     });
 
+    // Tombol "Generate Judul AI" di dalam modal Tambah & Edit
+    document.querySelectorAll('.btn-generate-title').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const judulEl = document.querySelector(btn.dataset.judul);
+        const isiEl = document.querySelector(btn.dataset.isi);
+        const statusEl = document.querySelector(btn.dataset.status);
+
+        const isi = isiEl.value.trim();
+
+        if (isi === '') {
+          statusEl.textContent = 'Tulis isi jurnal terlebih dahulu sebelum membuat judul AI.';
+          statusEl.className = 'form-text text-danger';
+          isiEl.focus();
+          return;
+        }
+
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memproses...';
+        statusEl.textContent = 'Meminta rekomendasi judul dari Gemini AI...';
+        statusEl.className = 'form-text text-primary';
+
+        const body = new URLSearchParams();
+        body.append('mode', 'title');
+        body.append('isi', isi);
+
+        fetch('ai_tag_generator.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          },
+          body: body.toString(),
+        })
+          .then(function (res) {
+            return res.json();
+          })
+          .then(function (data) {
+            if (data.status && data.title) {
+              judulEl.value = data.title;
+              statusEl.textContent = 'Berhasil: ' + data.message;
+              statusEl.className = 'form-text text-success';
+            } else {
+              statusEl.textContent = data.message || 'Gagal menghasilkan judul otomatis.';
+              statusEl.className = 'form-text text-danger';
+            }
+          })
+          .catch(function () {
+            statusEl.textContent = 'Terjadi kesalahan saat menghubungi server AI.';
+            statusEl.className = 'form-text text-danger';
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+          });
+      });
+    });
+
+    // Tombol "Lanjutkan Isi AI" di dalam modal Tambah & Edit
+    document.querySelectorAll('.btn-generate-isi').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const judulEl = document.querySelector(btn.dataset.judul);
+        const isiEl = document.querySelector(btn.dataset.isi);
+        const statusEl = document.querySelector(btn.dataset.status);
+
+        const judul = judulEl.value.trim();
+        const isi = isiEl.value.trim();
+
+        if (isi === '') {
+          statusEl.textContent = 'Tulis beberapa kalimat awal terlebih dahulu sebelum melanjutkan dengan AI.';
+          statusEl.className = 'form-text text-danger';
+          isiEl.focus();
+          return;
+        }
+
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memproses...';
+        statusEl.textContent = 'Menyusun kalimat tambahan dengan Gemini AI...';
+        statusEl.className = 'form-text text-primary';
+
+        const body = new URLSearchParams();
+        body.append('mode', 'continue');
+        body.append('judul', judul);
+        body.append('isi', isi);
+
+        fetch('ai_tag_generator.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          },
+          body: body.toString(),
+        })
+          .then(function (res) {
+            return res.json();
+          })
+          .then(function (data) {
+            if (data.status && data.continuation) {
+              const currentRaw = isiEl.value;
+              const addition = data.continuation.trim();
+              const separator = /[\s\n]$/.test(currentRaw) ? '' : ' ';
+              isiEl.value = currentRaw + separator + addition;
+              isiEl.focus();
+              isiEl.setSelectionRange(isiEl.value.length, isiEl.value.length);
+              statusEl.textContent = 'Berhasil: ' + data.message;
+              statusEl.className = 'form-text text-success';
+            } else {
+              statusEl.textContent = data.message || 'Gagal melanjutkan isi artikel.';
+              statusEl.className = 'form-text text-danger';
+            }
+          })
+          .catch(function () {
+            statusEl.textContent = 'Terjadi kesalahan saat menghubungi server AI.';
+            statusEl.className = 'form-text text-danger';
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+          });
+      });
+    });
+
     // Tombol "Generate Tag AI" di dalam modal Tambah & Edit
     document.querySelectorAll('.btn-generate-tag').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -549,6 +730,7 @@ $allTags = get_all_tags($conn);
         statusEl.className = 'form-text text-primary';
 
         const body = new URLSearchParams();
+        body.append('mode', 'tag');
         body.append('judul', judul);
         body.append('isi', isi);
 
