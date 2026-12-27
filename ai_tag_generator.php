@@ -120,6 +120,22 @@ function sanitize_ai_continuation(?string $rawText, string $existingText): ?stri
 }
 
 /**
+ * Mencatat kegagalan pemanggilan AI ke error log PHP/Apache tanpa pernah menyertakan API key.
+ */
+function log_ai_error(string $message): void
+{
+    $safeMessage = str_replace(["\r", "\n"], ' ', $message);
+    if (defined('GEMINI_API_KEY')) {
+        $apiKey = trim((string) GEMINI_API_KEY);
+        if ($apiKey !== '') {
+            $safeMessage = str_replace($apiKey, '[REDACTED]', $safeMessage);
+        }
+    }
+
+    error_log('[WebDailyJournal AI] ' . $safeMessage);
+}
+
+/**
  * Fungsi dasar untuk memanggil Google Gemini API (`generateContent`) menggunakan cURL.
  *
  * @return array{status: bool, text: ?string, error: ?string}
@@ -127,18 +143,22 @@ function sanitize_ai_continuation(?string $rawText, string $existingText): ?stri
 function call_gemini_text(string $prompt, float $temperature = 0.2, int $maxOutputTokens = 128): array
 {
     if (!function_exists('is_gemini_configured') || !is_gemini_configured()) {
+        $err = 'API key Gemini belum dikonfigurasi di config.php.';
+        log_ai_error($err);
         return [
             'status' => false,
             'text' => null,
-            'error' => 'API key Gemini belum dikonfigurasi di config.php.',
+            'error' => $err,
         ];
     }
 
     if (!function_exists('curl_init')) {
+        $err = 'Ekstensi PHP cURL belum aktif di server (aktifkan extension=curl di php.ini).';
+        log_ai_error($err);
         return [
             'status' => false,
             'text' => null,
-            'error' => 'Ekstensi PHP cURL belum aktif di server (aktifkan extension=curl di php.ini).',
+            'error' => $err,
         ];
     }
 
@@ -171,10 +191,12 @@ function call_gemini_text(string $prompt, float $temperature = 0.2, int $maxOutp
 
     $ch = curl_init($endpoint);
     if ($ch === false) {
+        $err = 'Gagal menginisialisasi koneksi cURL.';
+        log_ai_error($err);
         return [
             'status' => false,
             'text' => null,
-            'error' => 'Gagal menginisialisasi koneksi cURL.',
+            'error' => $err,
         ];
     }
 
@@ -197,28 +219,34 @@ function call_gemini_text(string $prompt, float $temperature = 0.2, int $maxOutp
     curl_close($ch);
 
     if ($curlErrNo !== 0 || $responseBody === false) {
+        $err = 'Gagal menghubungi API Gemini: ' . ($curlErr !== '' ? $curlErr : 'timeout/jaringan bermasalah.');
+        log_ai_error("cURL errno={$curlErrNo} model={$model}: {$err}");
         return [
             'status' => false,
             'text' => null,
-            'error' => 'Gagal menghubungi API Gemini: ' . ($curlErr !== '' ? $curlErr : 'timeout/jaringan bermasalah.'),
+            'error' => $err,
         ];
     }
 
     $data = json_decode((string) $responseBody, true);
     if (!is_array($data)) {
+        $err = 'Respons API Gemini bukan JSON yang valid (HTTP ' . $httpCode . ').';
+        log_ai_error("model={$model}: {$err}");
         return [
             'status' => false,
             'text' => null,
-            'error' => 'Respons API Gemini bukan JSON yang valid (HTTP ' . $httpCode . ').',
+            'error' => $err,
         ];
     }
 
     if ($httpCode < 200 || $httpCode >= 300) {
         $apiMsg = $data['error']['message'] ?? ('HTTP error ' . $httpCode);
+        $err = 'API Gemini mengembalikan error (' . $httpCode . '): ' . $apiMsg;
+        log_ai_error("model={$model}: {$err}");
         return [
             'status' => false,
             'text' => null,
-            'error' => 'API Gemini mengembalikan error (' . $httpCode . '): ' . $apiMsg,
+            'error' => $err,
         ];
     }
 
@@ -232,10 +260,12 @@ function call_gemini_text(string $prompt, float $temperature = 0.2, int $maxOutp
     }
 
     if (trim($rawText) === '') {
+        $err = 'AI mengembalikan respons kosong.';
+        log_ai_error("model={$model} HTTP {$httpCode}: {$err}");
         return [
             'status' => false,
             'text' => null,
-            'error' => 'AI mengembalikan respons kosong.',
+            'error' => $err,
         ];
     }
 
@@ -295,6 +325,7 @@ function generate_journal_tags(string $judul, string $isi): array
     $rawText = (string) $response['text'];
     $tags = sanitize_ai_tags($rawText, $maxTags);
     if ($tags === null) {
+        log_ai_error('Sanitasi tag gagal dari respons: ' . mb_substr($rawText, 0, 200));
         return [
             'status' => false,
             'tags' => null,
@@ -353,6 +384,7 @@ function generate_journal_title(string $isi): array
     $rawText = (string) $response['text'];
     $title = sanitize_ai_title($rawText);
     if ($title === null) {
+        log_ai_error('Sanitasi judul gagal dari respons: ' . mb_substr($rawText, 0, 200));
         return [
             'status' => false,
             'title' => null,
@@ -415,6 +447,7 @@ function generate_journal_continuation(string $judul, string $isi): array
     $rawText = (string) $response['text'];
     $continuation = sanitize_ai_continuation($rawText, $isi);
     if ($continuation === null) {
+        log_ai_error('Sanitasi lanjutan isi gagal dari respons: ' . mb_substr($rawText, 0, 200));
         return [
             'status' => false,
             'continuation' => null,
