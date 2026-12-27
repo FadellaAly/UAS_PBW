@@ -103,7 +103,7 @@ function generate_journal_tags(string $judul, string $isi): array
         ];
     }
 
-    $model = defined('GEMINI_MODEL') ? GEMINI_MODEL : 'gemini-2.5-flash';
+    $model = defined('GEMINI_MODEL') ? GEMINI_MODEL : 'gemini-3.5-flash-lite';
     $timeout = defined('GEMINI_TIMEOUT') ? (int) GEMINI_TIMEOUT : 15;
     $maxTags = defined('AI_MAX_TAGS') ? max(1, (int) AI_MAX_TAGS) : 4;
     $suggested = defined('AI_SUGGESTED_TAGS') ? AI_SUGGESTED_TAGS : 'kuliah, keluarga, hobi, olahraga, kucing, teknologi';

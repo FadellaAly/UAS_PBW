@@ -86,7 +86,7 @@ $aiReady = function_exists('is_gemini_configured') && is_gemini_configured();
       </h6>
       <?php if ($aiReady): ?>
         <p class="mb-0 small text-success">
-          <i class="bi bi-check-circle-fill me-1"></i>API key Gemini sudah dikonfigurasi di <code>config.php</code> (model: <code><?= htmlspecialchars(defined('GEMINI_MODEL') ? GEMINI_MODEL : 'gemini-2.5-flash', ENT_QUOTES, 'UTF-8') ?></code>).
+          <i class="bi bi-check-circle-fill me-1"></i>API key Gemini sudah dikonfigurasi di <code>config.php</code> (model: <code><?= htmlspecialchars(defined('GEMINI_MODEL') ? GEMINI_MODEL : 'gemini-3.5-flash-lite', ENT_QUOTES, 'UTF-8') ?></code>).
         </p>
       <?php else: ?>
         <p class="mb-0 small text-warning-emphasis">

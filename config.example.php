@@ -21,7 +21,7 @@ if (!defined('GEMINI_API_KEY')) {
 
 // Model Gemini yang digunakan
 if (!defined('GEMINI_MODEL')) {
-    define('GEMINI_MODEL', 'gemini-2.5-flash');
+    define('GEMINI_MODEL', 'gemini-3.5-flash-lite');
 }
 
 // Batas waktu request cURL dalam detik

@@ -24,7 +24,7 @@
    define('GEMINI_API_KEY', 'AIzaSy...API_KEY_ANDA...');
    ```
 4. File `config.php` sudah terdaftar di `.gitignore`, sehingga **tidak akan ikut ter-commit ke GitHub**.
-5. *(Opsional)* Anda juga dapat mengatur model lewat konstanta `GEMINI_MODEL` (default: `gemini-2.5-flash`).
+5. *(Opsional)* Anda juga dapat mengatur model lewat konstanta `GEMINI_MODEL` (default: `gemini-3.5-flash-lite`).
 
 ## 4. Menjalankan & Menguji Fitur
 
