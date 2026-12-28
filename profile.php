@@ -9,7 +9,7 @@ $members = [
         'email' => '111202516370@mhs.dinus.ac.id',
         'telepon' => '+62 877-1165-8755',
         'alamat' => 'Gedawang, Banyumanik, Semarang',
-        'foto' => 'foto profile.jpg',
+        'foto' => 'anggota1.jpeg',
     ],
     [
         'nama' => 'Tasya Anugerahening Suhety',
@@ -18,7 +18,7 @@ $members = [
         'email' => '111202516439@mhs.dinus.ac.id',
         'telepon' => '+62 851-7440-6765',
         'alamat' => 'Kota Tegal',
-        'foto' => 'anggota2.jpg',
+        'foto' => 'anggota2.jpeg',
     ],
     [
         'nama' => 'Fadella Aly Ramadani',
