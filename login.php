@@ -25,16 +25,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     //jika lolos semua validasi
     else {
-        $username = $userInput; 
-        $password = md5($passInput); //menggunakan fungsi enkripsi md5 supaya sama dengan password yang tersimpan di database
+        $username = $userInput;
 
-        //prepared statement
+        //prepared statement: cari user berdasarkan username saja
         $stmt = $conn->prepare("SELECT * 
                                 FROM user 
-                                WHERE username=? AND password=?");
+                                WHERE username=?");
 
         //parameter binding 
-        $stmt->bind_param("ss", $username, $password); //username string dan password string
+        $stmt->bind_param("s", $username);
         
         //database executes the statement
         $stmt->execute();
@@ -45,14 +44,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         //mengambil baris dari hasil sebagai array asosiatif
         $row = $hasil->fetch_array(MYSQLI_ASSOC);
 
-        //check apakah ada baris hasil data user yang cocok
-        if (!empty($row)) { 
-            //jika data ada (berhasil), alihkan ke halaman admin
-            $_SESSION['username'] = $username; //simpan variable username dalam session
+        //check apakah user ada DAN password cocok dengan hash di database
+        if (!empty($row) && password_verify($passInput, $row['password'])) { 
+            //jika data ada & password cocok, alihkan ke halaman admin
+            $_SESSION['username'] = $row['username']; //simpan variable username dalam session
             header("location:admin.php");
             exit;
         } else {
-            //jika data tidak ada (gagal), tetap di halaman login
+            //jika data tidak ada atau password salah, tetap di halaman login
             $error = "Username dan Password Salah";
         }
     }
