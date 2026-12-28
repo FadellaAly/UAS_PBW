@@ -57,9 +57,93 @@ if ($checkGallery && $checkGallery->num_rows > 0) {
         scroll-behavior: smooth;
       }
       .profile-img {
-        width: 220px;
-        height: 220px;
+        width: 120px;
+        height: 120px;
         object-fit: cover;
+      }
+      .profile-avatar-placeholder {
+        width: 120px;
+        height: 120px;
+      }
+      .profile-name {
+        min-height: 2.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.25;
+      }
+      .profile-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .profile-info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        text-align: left;
+      }
+      .profile-info-icon {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+      }
+      .profile-info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+      }
+      .profile-info-value {
+        font-size: 0.875rem;
+        line-height: 1.35;
+      }
+      .schedule-card {
+        border: 2px solid transparent;
+        border-radius: 1rem;
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+      }
+      .schedule-card:hover,
+      .schedule-card:focus-within {
+        transform: translateY(-6px) scale(1.02);
+        border-color: var(--schedule-accent, var(--bs-primary));
+        box-shadow: 0 0.8rem 1.6rem rgba(13, 110, 253, 0.18),
+          0 0 0 0.2rem color-mix(in srgb, var(--schedule-accent, #0d6efd) 25%, transparent) !important;
+      }
+      .schedule-card:hover .card-header,
+      .schedule-card:focus-within .card-header {
+        filter: brightness(1.08);
+      }
+      .schedule-card:hover .list-group-item,
+      .schedule-card:focus-within .list-group-item {
+        background-color: color-mix(in srgb, var(--schedule-accent, #0d6efd) 8%, var(--bs-card-bg));
+      }
+      .schedule-card .list-group-item {
+        transition: background-color 0.22s ease;
+      }
+      .schedule-card .card-header {
+        transition: filter 0.22s ease;
+      }
+      .profile-card {
+        border: 1px solid var(--bs-border-color-translucent);
+        border-top: 4px solid var(--bs-primary);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      }
+      .profile-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--bs-primary-border-subtle);
+        border-top-color: var(--bs-primary);
+        box-shadow: 0 0.85rem 1.6rem rgba(13, 110, 253, 0.16) !important;
       }
       .tag-badge-btn {
         cursor: pointer;
@@ -218,7 +302,14 @@ if ($checkGallery && $checkGallery->num_rows > 0) {
     <!-- Gallery -->
     <section id="gallery" class="py-5 bg-primary-subtle">
       <div class="container">
-        <h2 class="fw-bold text-center mb-4">Gallery</h2>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mb-4">
+          <h2 class="fw-bold mb-0 <?= isset($_SESSION['username']) ? '' : 'w-100 text-center' ?>">Gallery</h2>
+          <?php if (isset($_SESSION['username'])): ?>
+            <a href="admin.php?page=gallery" class="btn btn-primary rounded-pill px-4">
+              <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Foto
+            </a>
+          <?php endif; ?>
+        </div>
         <?php if (!empty($galleries)): ?>
           <div id="galleryCarousel" class="carousel slide shadow rounded-4 overflow-hidden" data-bs-ride="carousel">
             <div class="carousel-inner">
@@ -274,7 +365,7 @@ if ($checkGallery && $checkGallery->num_rows > 0) {
           <a href="#" class="text-body-secondary mx-2 fs-5" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
         </div>
         <div class="small text-body-secondary">
-          Tasya Anugerahening Suhety &copy; <?= date('Y') ?> &mdash; My Daily Journal
+          My Daily Journal &copy; <?= date('Y') ?> &mdash; Proyek Akhir PBW
         </div>
       </div>
     </footer>

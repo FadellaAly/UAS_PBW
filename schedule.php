@@ -5,7 +5,7 @@
 
         <!-- SENIN -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #0d6efd;">
                 <div class="card-header bg-primary text-white fw-bold text-center">
                     Senin
                 </div>
@@ -34,7 +34,7 @@
 
         <!-- SELASA -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #dc3545;">
                 <div class="card-header bg-danger text-white fw-bold text-center">
                     Selasa
                 </div>
@@ -63,7 +63,7 @@
 
         <!-- RABU -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #ffc107;">
                 <div class="card-header bg-warning text-dark fw-bold text-center">
                     Rabu
                 </div>
@@ -101,7 +101,7 @@
 
         <!-- KAMIS -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #198754;">
                 <div class="card-header bg-success text-white fw-bold text-center">
                     Kamis
                 </div>
@@ -113,7 +113,7 @@
 
         <!-- JUMAT -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #0dcaf0;">
                 <div class="card-header bg-info text-dark fw-bold text-center">
                     Jumat
                 </div>
@@ -142,7 +142,7 @@
 
         <!-- SABTU -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #6c757d;">
                 <div class="card-header bg-secondary text-white fw-bold text-center">
                     Sabtu
                 </div>
@@ -154,7 +154,7 @@
 
         <!-- MINGGU -->
         <div class="col">
-            <div class="card h-100 shadow-sm schedule-card">
+            <div class="card h-100 shadow-sm schedule-card" style="--schedule-accent: #495057;">
                 <div class="card-header bg-dark text-white fw-bold text-center">
                     Minggu
                 </div>

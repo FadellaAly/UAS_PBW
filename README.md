@@ -8,7 +8,7 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
   - Menampilkan daftar artikel/jurnal harian beserta **label (badge) tag**.
   - **Dropdown Filter Tag & Pencarian** berbasis AJAX (`article_filter.php`) tanpa reload halaman.
   - Badge tag pada setiap kartu artikel dapat langsung diklik untuk memfilter.
-  - Gallery carousel (tampil otomatis jika tabel `gallery` dan file gambar tersedia), jadwal kuliah, profil mahasiswa, dan mode gelap/terang.
+  - Gallery carousel (tampil otomatis jika tabel `gallery` dan file gambar tersedia), tombol **Upload Foto** khusus admin yang mengarah ke `admin.php?page=gallery`, jadwal kuliah, profil mahasiswa, dan mode gelap/terang.
 - **Halaman Admin (`admin.php`)**
   - Dashboard ringkasan jumlah artikel, tag unik, galeri, serta status konfigurasi API key Gemini.
   - CRUD artikel/jurnal dengan **kolom Tag**, **dropdown filter tag**, dan pencarian + pagination real-time AJAX (`article_search.php`).
@@ -29,8 +29,9 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
 - `ai_tag_generator.php` — Pemanggil API Google Gemini (`cURL`) untuk mode `tag`, `title`, dan `continue`, sanitasi respons AI, serta pencatatan error (`error_log`).
 - `index.php` — Halaman publik jurnal, filter tag dropdown (AJAX), galeri, jadwal, dan profil.
 - `article_filter.php` — Endpoint AJAX publik untuk memfilter artikel berdasarkan tag dan kata kunci.
-- `admin.php` — Layout dan navigasi panel admin (wajib login; halaman: `dashboard`, `article`).
-- `dashboard.php` — Ringkasan data admin & status konfigurasi API key Gemini.
+- `admin.php` — Layout dan navigasi panel admin (wajib login; halaman: `dashboard`, `article`, `gallery`).
+- `dashboard.php` — Ringkasan data admin (kartu `Article` & `Gallery` dapat diklik) & status konfigurasi API key Gemini.
+- `gallery.php` — Manajemen galeri (modal upload + pratinjau foto, ganti foto, dan hapus foto beserta file di `img/`).
 - `article.php` — Manajemen artikel (CRUD + auto-tagging AI saat simpan + tombol Generate Judul AI, Lanjutkan Isi AI, dan Generate Tag AI + dropdown filter tag).
 - `article_search.php` — Endpoint AJAX admin untuk pencarian, filter tag, dan pagination artikel.
 - `tag_helper.php` — Fungsi helper untuk parsing, normalisasi, pencocokan presisi, query, dan render badge tag.
@@ -52,4 +53,4 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
 
 - **API Key Gemini:** `config.php` tidak ikut di-commit ke Git (`.gitignore`). Saat deploy ke hosting, sesuaikan kredensial database di `koneksi.php`, upload `config.php` secara terpisah atau atur environment variable `GEMINI_API_KEY` di server.
 - **Migrasi Password Hash:** `login.php` dan tabel `user` saat ini masih memakai `MD5`; sebelum pengumpulan akhir UAS, perbarui ke `password_hash()` / `password_verify()` sesuai ketentuan rubrik.
-- **Galeri:** Saat ini galeri ditampilkan di `index.php` dan dihitung di `dashboard.php` (belum ada halaman CRUD galeri di panel admin).
+- **Galeri:** Sudah dilengkapi halaman kelola galeri (`admin.php?page=gallery`) untuk upload dengan pratinjau, ganti foto, dan hapus foto beserta file di `img/`.
