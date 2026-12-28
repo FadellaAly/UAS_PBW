@@ -57,13 +57,51 @@ if ($checkGallery && $checkGallery->num_rows > 0) {
         scroll-behavior: smooth;
       }
       .profile-img {
-        width: 140px;
-        height: 140px;
+        width: 120px;
+        height: 120px;
         object-fit: cover;
       }
       .profile-avatar-placeholder {
-        width: 140px;
-        height: 140px;
+        width: 120px;
+        height: 120px;
+      }
+      .profile-name {
+        min-height: 2.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.25;
+      }
+      .profile-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .profile-info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        text-align: left;
+      }
+      .profile-info-icon {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border-radius: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+      }
+      .profile-info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+      }
+      .profile-info-value {
+        font-size: 0.875rem;
+        line-height: 1.35;
       }
       .schedule-card {
         border: 2px solid transparent;
@@ -97,13 +135,15 @@ if ($checkGallery && $checkGallery->num_rows > 0) {
         transition: filter 0.22s ease;
       }
       .profile-card {
-        border: 2px solid transparent;
+        border: 1px solid var(--bs-border-color-translucent);
+        border-top: 4px solid var(--bs-primary);
         transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
       }
       .profile-card:hover {
-        transform: translateY(-5px);
+        transform: translateY(-6px);
         border-color: var(--bs-primary-border-subtle);
-        box-shadow: 0 0.75rem 1.5rem rgba(13, 110, 253, 0.14) !important;
+        border-top-color: var(--bs-primary);
+        box-shadow: 0 0.85rem 1.6rem rgba(13, 110, 253, 0.16) !important;
       }
       .tag-badge-btn {
         cursor: pointer;
