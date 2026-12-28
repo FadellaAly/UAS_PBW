@@ -9,8 +9,8 @@
 ## 2. Setup Database
 
 1. Buka `http://localhost/phpmyadmin`.
-2. Jika database `webdailyjournal` **belum ada**, import file `database.sql`.
-3. Jika database `webdailyjournal` **sudah ada**, pilih database tersebut -> tab **SQL** -> jalankan isi `migration_add_tag.sql`.
+2. Jika database `uas_pbw` **belum ada**, import file `database.sql`.
+3. Jika database `uas_pbw` **sudah ada**, pilih database tersebut -> tab **SQL** -> jalankan isi `migration_add_tag.sql`.
 4. Akun login admin demo dari `database.sql`:
    - **Username**: `admin`
    - **Password**: `123456`

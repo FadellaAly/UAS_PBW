@@ -1,5 +1,5 @@
 -- Migrasi database untuk tabel article yang sudah ada sebelumnya
--- Jalankan di phpMyAdmin -> pilih database webdailyjournal -> tab SQL
+-- Jalankan di phpMyAdmin -> pilih database uas_pbw -> tab SQL
 
 ALTER TABLE `article`
   ADD COLUMN `tag` VARCHAR(255) DEFAULT NULL AFTER `gambar`;

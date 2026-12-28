@@ -1,11 +1,11 @@
--- Database: `webdailyjournal`
+-- Database: `uas_pbw`
 -- Skema lengkap untuk Web Daily Journal (Proyek Akhir PBW 2026)
 
-CREATE DATABASE IF NOT EXISTS `webdailyjournal`
+CREATE DATABASE IF NOT EXISTS `uas_pbw`
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `webdailyjournal`;
+USE `uas_pbw`;
 
 -- --------------------------------------------------------
 -- Struktur tabel `article`

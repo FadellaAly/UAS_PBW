@@ -34,7 +34,7 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
 - `article.php` — Manajemen artikel (CRUD + auto-tagging AI saat simpan + tombol Generate Judul AI, Lanjutkan Isi AI, dan Generate Tag AI + dropdown filter tag).
 - `article_search.php` — Endpoint AJAX admin untuk pencarian, filter tag, dan pagination artikel.
 - `tag_helper.php` — Fungsi helper untuk parsing, normalisasi, pencocokan presisi, query, dan render badge tag.
-- `koneksi.php` — Koneksi MySQL (`mysqli`, default database `webdailyjournal`, charset `utf8mb4`).
+- `koneksi.php` — Koneksi MySQL (`mysqli`, default database `uas_pbw`, charset `utf8mb4`).
 - `upload_foto.php` — Helper upload gambar ke folder `img/`.
 - `database.sql` — Skema database lengkap (`article` dengan `AUTO_INCREMENT` & kolom `tag`, `gallery`, `user`) beserta data contoh dan akun demo.
 - `migration_add_tag.sql` — Skrip migrasi `ALTER TABLE` untuk menambahkan kolom `tag` pada database yang sudah ada.
@@ -43,7 +43,7 @@ Aplikasi **Web Daily Journal** berbasis PHP Native, MySQL, HTML, CSS, JavaScript
 ## Menjalankan Aplikasi Secara Lokal
 
 1. Pastikan **Apache** dan **MySQL** di XAMPP sudah berjalan, serta ekstensi PHP **cURL** aktif.
-2. Import `database.sql` ke phpMyAdmin (atau jalankan `migration_add_tag.sql` jika database `webdailyjournal` sudah ada).
+2. Import `database.sql` ke phpMyAdmin (atau jalankan `migration_add_tag.sql` jika database `uas_pbw` sudah ada).
 3. Salin `config.example.php` menjadi `config.php` lalu isi `GEMINI_API_KEY` (atau atur environment variable `GEMINI_API_KEY`).
 4. Buka browser dan akses `http://localhost/UAS_PBW/`.
 5. Untuk panduan lebih lengkap, lihat [INSTALL.md](INSTALL.md).
