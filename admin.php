@@ -11,11 +11,17 @@ if (!isset($_SESSION['username'])) {
 }
 
 // Daftar halaman yang diizinkan (whitelist untuk mencegah LFI)
-$allowedPages = ['dashboard', 'article'];
+$allowedPages = ['dashboard', 'article', 'gallery'];
 $page = $_GET['page'] ?? 'dashboard';
 if (!in_array($page, $allowedPages, true)) {
     $page = 'dashboard';
 }
+
+$pageTitles = [
+    'dashboard' => 'Dashboard',
+    'article' => 'Manajemen Article / Jurnal',
+    'gallery' => 'Manajemen Gallery',
+];
 
 $activeUsername = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
 ?>
@@ -83,6 +89,11 @@ $activeUsername = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
               </a>
             </li>
             <li class="nav-item">
+              <a class="nav-link <?= $page === 'gallery' ? 'active fw-semibold text-primary' : '' ?>" href="admin.php?page=gallery">
+                <i class="bi bi-images me-1"></i>Gallery
+              </a>
+            </li>
+            <li class="nav-item">
               <a class="nav-link" href="index.php">
                 <i class="bi bi-globe me-1"></i>Lihat Web
               </a>
@@ -110,8 +121,8 @@ $activeUsername = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
     </nav>
 
     <main class="container py-4">
-      <h2 class="fw-bold mb-3 text-capitalize border-bottom border-primary-subtle pb-2">
-        <?= $page === 'dashboard' ? 'Dashboard' : 'Manajemen Article / Jurnal' ?>
+      <h2 class="fw-bold mb-3 border-bottom border-primary-subtle pb-2">
+        <?= htmlspecialchars($pageTitles[$page] ?? 'Dashboard', ENT_QUOTES, 'UTF-8') ?>
       </h2>
       <?php include $page . '.php'; ?>
     </main>

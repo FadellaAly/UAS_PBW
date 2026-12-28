@@ -64,17 +64,19 @@ $aiReady = function_exists('is_gemini_configured') && is_gemini_configured();
   </div>
 
   <div class="col-12 col-sm-6 col-lg-4">
-    <div class="card border-0 shadow-sm h-100 bg-info-subtle">
-      <div class="card-body d-flex justify-content-between align-items-center p-4">
-        <div>
-          <h5 class="card-title text-info-emphasis mb-1">
-            <i class="bi bi-images me-2"></i>Gallery
-          </h5>
-          <p class="small text-body-secondary mb-0">Total foto galeri tersimpan</p>
+    <a href="admin.php?page=gallery" class="text-decoration-none">
+      <div class="card border-0 shadow-sm h-100 bg-info-subtle">
+        <div class="card-body d-flex justify-content-between align-items-center p-4">
+          <div>
+            <h5 class="card-title text-info-emphasis mb-1">
+              <i class="bi bi-images me-2"></i>Gallery
+            </h5>
+            <p class="small text-body-secondary mb-0">Kelola &amp; upload foto galeri</p>
+          </div>
+          <span class="badge rounded-pill text-bg-info fs-3 px-3 py-2"><?= $jumlahGallery ?></span>
         </div>
-        <span class="badge rounded-pill text-bg-info fs-3 px-3 py-2"><?= $jumlahGallery ?></span>
       </div>
-    </div>
+    </a>
   </div>
 </div>
 
